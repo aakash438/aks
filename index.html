@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sorry Laxmi ❤️</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Poppins',sans-serif;
+}
+
+body{
+overflow:hidden;
+background:#000;
+height:100vh;
+}
+
+#bg{
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+z-index:-1;
+}
+
+.card{
+position:absolute;
+top:50%;
+left:50%;
+transform:translate(-50%,-50%);
+width:90%;
+max-width:800px;
+padding:35px;
+text-align:center;
+background:rgba(255,255,255,.08);
+backdrop-filter:blur(20px);
+border-radius:25px;
+color:white;
+box-shadow:0 0 40px rgba(255,255,255,.15);
+}
+
+h1{
+font-size:3rem;
+margin-bottom:20px;
+color:#ffb3c6;
+}
+
+#typing{
+font-size:1.1rem;
+line-height:1.8;
+min-height:320px;
+white-space:pre-line;
+text-align:left;
+overflow-y:auto;
+max-height:350px;
+padding:10px;
+}
+
+button{
+margin-top:20px;
+padding:14px 30px;
+border:none;
+border-radius:50px;
+cursor:pointer;
+font-size:1rem;
+font-weight:bold;
+background:#ff4d6d;
+color:white;
+transition:0.3s;
+}
+
+button:hover{
+transform:scale(1.08);
+}
+
+#final{
+display:none;
+margin-top:20px;
+font-size:1.4rem;
+color:#ffe066;
+font-weight:bold;
+}
+
+.heart{
+position:absolute;
+color:#ff4d6d;
+font-size:25px;
+animation:float 6s linear infinite;
+pointer-events:none;
+}
+
+@keyframes float{
+0%{
+transform:translateY(100vh);
+opacity:0;
+}
+100%{
+transform:translateY(-120px);
+opacity:1;
+}
+}
+
+@media(max-width:768px){
+h1{
+font-size:2rem;
+}
+#typing{
+font-size:0.95rem;
+}
+}
+</style>
+</head>
+<body>
+
+<canvas id="bg"></canvas>
+
+<div class="card">
+<h1>Sorry Laxmi ❤️</h1>
+
+<div id="typing"></div>
+
+<button onclick="forgive()">
+Forgive Me ❤️
+</button>
+
+<div id="final">
+🌹 Thank You Laxmi 🌹<br>
+Every beat of my heart says Sorry ❤️
+</div>
+</div>
+
+<script>
+
+// Typing Letter
+const text = `Dear Laxmi,
+
+I want to sincerely apologize for the bad words I said to you. I know my words hurt you, and I deeply regret speaking to you that way. No matter how upset or angry I was, I should have treated you with respect and kindness.
+
+You mean a lot to me, and it hurts me to know that I caused you pain. I am truly sorry for my behavior and for making you feel bad. I promise to work on controlling my emotions and communicating better in the future.
+
+I don't expect you to forgive me immediately, but I hope you can give me a chance to make things right. Please know that my intention was never to hurt you.
+
+I'm sorry, Laxmi. ❤️`;
+
+let i = 0;
+
+function type(){
+if(i < text.length){
+document.getElementById("typing").innerHTML += text.charAt(i);
+i++;
+setTimeout(type,35);
+}
+}
+type();
+
+// Floating Hearts
+setInterval(()=>{
+let h=document.createElement("div");
+
+h.className="heart";
+h.innerHTML=["❤️","💖","💕","💗"][Math.floor(Math.random()*4)];
+
+h.style.left=Math.random()*100+"vw";
+h.style.fontSize=(20+Math.random()*30)+"px";
+
+document.body.appendChild(h);
+
+setTimeout(()=>{
+h.remove();
+},6000);
+
+},300);
+
+// Three.js Scene
+const scene = new THREE.Scene();
+
+const camera = new THREE.PerspectiveCamera(
+75,
+window.innerWidth/window.innerHeight,
+0.1,
+1000
+);
+
+const renderer = new THREE.WebGLRenderer({
+canvas:document.getElementById('bg'),
+alpha:true
+});
+
+renderer.setSize(window.innerWidth,window.innerHeight);
+
+camera.position.z = 5;
+
+// Heart Shape
+const shape = new THREE.Shape();
+
+shape.moveTo(0,0);
+shape.bezierCurveTo(0,0,-1,-1,-2,0);
+shape.bezierCurveTo(-4,2,-2,5,0,6);
+shape.bezierCurveTo(2,5,4,2,2,0);
+shape.bezierCurveTo(1,-1,0,0,0,0);
+
+const geometry = new THREE.ExtrudeGeometry(shape,{
+depth:0.8,
+bevelEnabled:true,
+bevelSegments:2,
+steps:2,
+bevelSize:0.2
+});
+
+const material = new THREE.MeshPhongMaterial({
+color:0xff3366
+});
+
+const heart = new THREE.Mesh(
+geometry,
+material
+);
+
+heart.scale.set(0.5,0.5,0.5);
+
+scene.add(heart);
+
+// Lights
+const light1 = new THREE.PointLight(0xffffff,2);
+light1.position.set(5,5,5);
+scene.add(light1);
+
+const light2 = new THREE.PointLight(0xff6699,2);
+light2.position.set(-5,-5,5);
+scene.add(light2);
+
+// Stars
+const starsGeometry = new THREE.BufferGeometry();
+
+const starVertices = [];
+
+for(let i=0;i<2000;i++){
+starVertices.push(
+(Math.random()-0.5)*2000,
+(Math.random()-0.5)*2000,
+(Math.random()-0.5)*2000
+);
+}
+
+starsGeometry.setAttribute(
+'position',
+new THREE.Float32BufferAttribute(starVertices,3)
+);
+
+const starsMaterial = new THREE.PointsMaterial({
+color:0xffffff,
+size:1
+});
+
+const stars = new THREE.Points(
+starsGeometry,
+starsMaterial
+);
+
+scene.add(stars);
+
+// Animation
+function animate(){
+
+requestAnimationFrame(animate);
+
+heart.rotation.y += 0.01;
+heart.rotation.x += 0.005;
+
+stars.rotation.y += 0.0005;
+
+renderer.render(scene,camera);
+}
+
+animate();
+
+// Resize
+window.addEventListener('resize',()=>{
+
+camera.aspect =
+window.innerWidth/window.innerHeight;
+
+camera.updateProjectionMatrix();
+
+renderer.setSize(
+window.innerWidth,
+window.innerHeight
+);
+
+});
+
+// Forgive Button Celebration
+function forgive(){
+
+document.getElementById("final").style.display="block";
+
+for(let i=0;i<120;i++){
+
+setTimeout(()=>{
+
+let h=document.createElement("div");
+
+h.className="heart";
+
+h.innerHTML=["❤️","💖","💕","💗","🌹"][Math.floor(Math.random()*5)];
+
+h.style.left=Math.random()*100+"vw";
+h.style.fontSize=(25+Math.random()*35)+"px";
+
+document.body.appendChild(h);
+
+setTimeout(()=>{
+h.remove();
+},7000);
+
+},i*40);
+
+}
+
+}
+</script>
+</audio>
+</body>
+</html>
